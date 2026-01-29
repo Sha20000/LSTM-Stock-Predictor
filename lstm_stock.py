@@ -65,6 +65,24 @@ def create_sequences(data, seq_length):
 sequence_length = 60 
 X, y = create_sequences(scaled_prices, sequence_length)
 
+#Spilit data
+
+train_size = int(len(X) * 0.8)
+
+X_train, X_test = X[:train_size], X[train_size:]
+y_train, y_test = y[:train_size], y[train_size:]
+
+print(f"\nTrain size:{len(X_train)}")
+print(f"Test size: {len(X_test)}")
+
+
+#Create Dataset and DataLoader
+
+class StockDataset(Dataset):
+    def __init__(self,X,y):
+
+        self.X = torch.tensor(X, dtype=torch.float32)
+        self.y = torch.tensor(y, dtype=torch.float32)
 
 
 
