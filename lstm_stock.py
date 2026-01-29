@@ -19,7 +19,21 @@ elif torch.mps.is_available():
 
 print(f"Using device: {device}")
 
-print("Downloading stock data...")
+print("\nDownloading stock data...")
+
+# Download stock data
+
+ticker = "AAPL"
+start_date = "2020-01-01"
+end_date = datetime.now().strftime("%Y-%m-%d")
+
+print(f"Downloading{ticker} stock data from {start_date} to {end_date}...")
+stock_data = yf.download(ticker, start=start_date, end=end_date)
+
+print(f"\n Data shape:{stock_data.shape}")
+print(f"Columns: {stock_data.columns.tolist()}")
+print(f"First 5 rows")
+print(stock_data.head())
 
 
 
