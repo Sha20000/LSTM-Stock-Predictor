@@ -35,6 +35,15 @@ print(f"Columns: {stock_data.columns.tolist()}")
 print(f"First 5 rows")
 print(stock_data.head())
 
+#Use 'Close' prices for prediction
+prices = stock_data['Close'].values.reshape(-1, 1)
+print(f"\nPrices shape: {len(prices)}")
+
+# Normalize the data
+
+
+
+
 
 
 
