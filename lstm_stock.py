@@ -40,6 +40,13 @@ prices = stock_data['Close'].values.reshape(-1, 1)
 print(f"\nPrices shape: {len(prices)}")
 
 # Normalize the data
+print("\nNormalizing data...")
+
+scaler = MinMaxScaler(feature_range=(0, 1))
+scaled_prices = scaler.fit_transform(prices)
+
+print(f"Original price range: ${prices.min():.2f} - ${prices.max():.2f}")
+print(f"Scaled price range: {scaled_prices.min():.4f} - {scaled_prices.max():.4f}")
 
 
 
