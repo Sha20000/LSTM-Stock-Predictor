@@ -49,6 +49,25 @@ print(f"Original price range: ${prices.min():.2f} - ${prices.max():.2f}")
 print(f"Scaled price range: {scaled_prices.min():.4f} - {scaled_prices.max():.4f}")
 
 
+#Create sequence
+
+def create_sequences(data, seq_length):
+
+    X=[]
+    y=[]
+
+    for i in range(len(data)-seq_length):
+        X.append(data[i:i+seq_length])
+        y.append(data[i+seq_length])
+
+    return np.array(X), np.array(y)   
+
+sequence_length = 60 
+X, y = create_sequences(scaled_prices, sequence_length)
+
+
+
+
 
 
 
