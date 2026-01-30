@@ -98,9 +98,51 @@ test_loader = DataLoader(test_dataset, batch_size=32, shuffle=False)
 
 #Define LSTM model
 
-class LSTMStockModel(nn.Module):
+class LSTMStockPredictor(nn.Module):
 
-    def __init__()
+    def __init__(self,input_size=1, hidden_size=64, num_layers=2, dropout=0.2):
+
+        super(LSTMStockPredictor,self).__init__()
+
+        self.hidden_size = hidden_size
+        self.num_layers = num_layers
+
+        #LSTM Layers
+        self.lstm = nn.LSTM(
+            input_size = input_size,
+            hidden_size = hidden_size,
+            num_layers = num_layers,
+            dropout = dropout if num_layers > 1 else 0,
+            batch_first = True
+
+
+        )
+
+        self.fc = nn.Linear(hidden_size,1)
+
+    def forward(self, x):
+
+        lstm_out, (hidden, cell) = self.lstm(x)
+
+        last_output = lstm_out[:,-1,:]
+
+        prediction = self.fc(last_output)
+
+        return prediction
+
+
+
+print("\nInitializing model...")
+
+model = LSTMStockPredictor(
+    input_size=1,
+    hidden_size=64,
+    num_layers=2,
+    dropout=0.2
+)
+
+model = model.to(device)
+
 
 
 
