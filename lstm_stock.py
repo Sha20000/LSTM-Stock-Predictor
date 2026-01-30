@@ -150,6 +150,17 @@ print(f"Total model parameters: {total_params}")
 criterion = nn.MSELoss()
 optimizer = torch.optim.Adam(model.parameters(), lr=0.001)
 
+#Training loop
+
+num_epochs = 50
+train_losses = []
+test_losses = []
+
+print("\n" +"="*70)
+print("TRAINING LSTM STOCK PRICE PREDICTOR")
+print("="*70)
+
+
 
 
 
