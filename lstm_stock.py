@@ -143,7 +143,12 @@ model = LSTMStockPredictor(
 
 model = model.to(device)
 
+total_params = sum(p.numel() for p in model.parameters())
+print(f"Total model parameters: {total_params}")
 
+#Optimizer and loss function
+criterion = nn.MSELoss()
+optimizer = torch.optim.Adam(model.parameters(), lr=0.001)
 
 
 
