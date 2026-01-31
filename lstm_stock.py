@@ -228,6 +228,14 @@ with torch.no_grad():
 
 
 #Convert back to original scale
+train_predictions = scaler.inverse_transform(train_predictions)
+test_predictions = scaler.inverse_transform(test_predictions)
+y_train_actual = scaler.inverse_transform(y_train)
+y_test_actual = scaler.inverse_transform(y_test)
+
+
+
+
 
 
 
