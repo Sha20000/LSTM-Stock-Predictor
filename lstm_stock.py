@@ -182,7 +182,27 @@ for epoch in range(num_epochs):
 
     avg_train_loss = train_loss / len(train_loader)
     train_losses.append(avg_train_loss)    
+    
+    #Testing phase 
 
+    model.eval()
+    test_loss = 0
+
+    with torch.no_grad():
+        for X_batch, y_batch in test_loader:
+            X_batch = X_batch.to(device)
+            y_batch = y_batch.to(device)
+
+            predictions = model(X_batch)
+            loss = criterion(predictions, y_batch)
+
+            test_loss += loss.item()
+
+    avg_test_loss = test_loss / len(test_loader)
+    test_losses.append(avg_test_loss)
+
+    if(epoch+1)%5 ==0:
+       print(f"Epoch [{epoch+1}/{num_epochs}], Train Loss: {avg_train_loss:.6f}, Test Loss: {avg_test_loss:.6f}")        
 
 
 
