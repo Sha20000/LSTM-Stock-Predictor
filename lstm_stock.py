@@ -233,6 +233,21 @@ test_predictions = scaler.inverse_transform(test_predictions)
 y_train_actual = scaler.inverse_transform(y_train)
 y_test_actual = scaler.inverse_transform(y_test)
 
+#Visualizing results
+
+plt.figure(figsize=(15,5))
+
+plt.subplot(1,3,1)
+plt.plot(train_losses, label='Train Loss')
+plt.plot(test_losses, label='Test Loss')
+plt.xlabel('Epoch')
+plt.ylabel('MSE Loss')
+plt.title('Training History')
+plt.legend()
+plt.grid(True)
+
+
+
 
 
 
