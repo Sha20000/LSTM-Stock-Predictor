@@ -202,7 +202,33 @@ for epoch in range(num_epochs):
     test_losses.append(avg_test_loss)
 
     if(epoch+1)%5 ==0:
-       print(f"Epoch [{epoch+1}/{num_epochs}], Train Loss: {avg_train_loss:.6f}, Test Loss: {avg_test_loss:.6f}")        
+       print(f"Epoch [{epoch+1}/{num_epochs}], Train Loss: {avg_train_loss:.6f}, Test Loss: {avg_test_loss:.6f}")    
+
+
+print("\nTraining complete.")
+
+#Make predictions
+print("\nMaking predictions on test data...")
+model.eval()
+
+train_predictions = []
+test_predictions = []
+
+with torch.no_grad():
+
+    for X_batch,_ in DataLoader(train_dataset,batch_size=32):
+        X_batch = X_batch.to(device)
+        pred = model(X_batch)
+        train_predictions.extend(pred.cpu().numpy())
+
+    for X_batch,_ in DataLoader(test_dataset,batch_size=32):
+        X_batch = X_batch.to(device)
+        pred = model(X_batch)
+        test_predictions.extend(pred.cpu().numpy())
+
+
+#Convert back to original scale
+
 
 
 
