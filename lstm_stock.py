@@ -160,8 +160,28 @@ print("\n" +"="*70)
 print("TRAINING LSTM STOCK PRICE PREDICTOR")
 print("="*70)
 
+for epoch in range(num_epochs):
 
+    model.train()
+    train_loss = 0 
 
+    for X_batch, y_batch in train_loader:
+        X_batch = X_batch.to(device)
+        y_batch = y_batch.to(device)
+
+        #Forward pass
+        predictions = model(X_batch)
+        loss = criterion(predictions, y_batch)
+
+        #backward pass
+        optimizer.zero_grad()
+        loss.backward()
+        optimizer.step()
+
+        train_loss += loss.item()
+
+    avg_train_loss = train_loss / len(train_loader)
+    train_losses.append(avg_train_loss)    
 
 
 
