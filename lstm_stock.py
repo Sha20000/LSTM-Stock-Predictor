@@ -156,6 +156,13 @@ num_epochs = 50
 train_losses = []
 test_losses = []
 
+#Improvemets 
+best_test_loss = float('inf')
+best_model_state = None
+patience = 10
+patience_counter = 0
+
+
 print("\n" +"="*70)
 print("TRAINING LSTM STOCK PRICE PREDICTOR")
 print("="*70)
@@ -201,11 +208,38 @@ for epoch in range(num_epochs):
     avg_test_loss = test_loss / len(test_loader)
     test_losses.append(avg_test_loss)
 
-    if(epoch+1)%5 ==0:
-       print(f"Epoch [{epoch+1}/{num_epochs}], Train Loss: {avg_train_loss:.6f}, Test Loss: {avg_test_loss:.6f}")    
+    if avg_test_loss < best_test_loss:
+        best_test_loss = avg_test_loss
+        best_model_state = model.state_dict()
+        patience_counter = 0
+    else:
+        patience_counter += 1
 
+    if patience_counter >= patience:
+        print(f"\nEarly stopping at epoch {epoch+1}")
+        print(f"Best Test Loss: {best_test_loss:.6f}")
+        break        
+    if(epoch+1)%5 ==0:
+       print(f"Epoch [{epoch+1}/{num_epochs}], Train Loss: {avg_train_loss:.6f}, Test Loss: {avg_test_loss:.6f}")   
+
+
+#improvements: load best model state
+if best_model_state is not None:
+    model.load_state_dict(best_model_state)
+    print("\nLoaded best model state from training.")
 
 print("\nTraining complete.")
+
+#Improvement: Save best model
+torch.save({
+    'model_state_dict':model.state_dict(),
+    'scaler':scaler,
+    'sequence_length':sequence_length},
+    'lstm_stock_model.pth'
+
+)
+
+print("\nModel saved as 'lstm_stock_model.pth'.")
 
 #Make predictions
 print("\nMaking predictions on test data...")
