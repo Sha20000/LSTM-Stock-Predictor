@@ -247,6 +247,36 @@ plt.legend()
 plt.grid(True)
 
 
+#Train predictions
+
+plt.subplot(1,3,2)
+plt.plot(y_train_actual, label='Actual Prices', alpha=0.7)
+plt.plot(train_predictions, label='Predicted Prices', alpha=0.7)
+plt.xlabel('Time')
+plt.ylabel(' Stock Price ($)')
+plt.title(f'{ticker} - Training Set')
+plt.legend()
+plt.grid(True)
+
+#Test predictions
+
+plt.subplot(1,3,3)
+plt.plot(y_test_actual, label='Actual Prices', alpha=0.7)
+plt.plot(test_predictions, label='Predicted Prices', alpha=0.7)
+plt.xlabel('Time')
+plt.ylabel('Stock Price ($)')
+plt.title(f'{ticker} - Test Set')
+plt.legend()
+plt.grid(True)
+
+plt.tight_layout()
+plt.savefig('lstm_stock_predictions.png', dpi=300, bbox_inches='tight')
+print("\nPrediction plots saved as 'lstm_stock_predictions.png'.")
+plt.show()
+
+
+
+
 
 
 
