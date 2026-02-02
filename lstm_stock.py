@@ -136,9 +136,9 @@ print("\nInitializing model...")
 
 model = LSTMStockPredictor(
     input_size=1,
-    hidden_size=64,
-    num_layers=2,
-    dropout=0.2
+    hidden_size=32,
+    num_layers=1,
+    dropout=0.3
 )
 
 model = model.to(device)
@@ -148,7 +148,7 @@ print(f"Total model parameters: {total_params}")
 
 #Optimizer and loss function
 criterion = nn.MSELoss()
-optimizer = torch.optim.Adam(model.parameters(), lr=0.001)
+optimizer = torch.optim.Adam(model.parameters(), lr=0.001, weight_decay=1e-5)
 
 #Training loop
 
