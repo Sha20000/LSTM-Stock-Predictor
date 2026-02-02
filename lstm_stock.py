@@ -7,6 +7,7 @@ import matplotlib.pyplot as plt
 from sklearn.preprocessing import MinMaxScaler
 import yfinance as yf
 from datetime import datetime, timedelta
+from sklearn.metrics import mean_squared_error, mean_absolute_error, r2_score
 
 
 #Device Configuration
@@ -36,34 +37,48 @@ print(f"First 5 rows")
 print(stock_data.head())
 
 #Use 'Close' prices for prediction
-prices = stock_data['Close'].values.reshape(-1, 1)
-print(f"\nPrices shape: {len(prices)}")
+# prices = stock_data['Close'].values.reshape(-1, 1)
+# print(f"\nPrices shape: {len(prices)}")
+
+feature_columns = ['Open', 'High', 'Low', 'Close', 'Volume']
+features = stock_data[feature_columns].values
+
+print(f"\nPrices shape: {features.shape}")
+print(f"Using features: {feature_columns}")
+
+closed_prices = stock_data['Close'].values.reshape(-1, 1)
 
 # Normalize the data
 print("\nNormalizing data...")
 
 scaler = MinMaxScaler(feature_range=(0, 1))
-scaled_prices = scaler.fit_transform(prices)
+scaled_features = scaler.fit_transform(features)
 
-print(f"Original price range: ${prices.min():.2f} - ${prices.max():.2f}")
-print(f"Scaled price range: {scaled_prices.min():.4f} - {scaled_prices.max():.4f}")
+close_scaler = MinMaxScaler(feature_range=(0, 1))
+scaled_close = close_scaler.fit_transform(closed_prices)
+
+print(f"Original feature ranges:")
+for i, col in enumerate(feature_columns):
+    print(f"  {col}: ${features[:, i].min():.2f} - ${features[:, i].max():.2f}")
+
+print(f"\nScaled range: {scaled_features.min():.4f} - {scaled_features.max():.4f}")
 
 
 #Create sequence
 
-def create_sequences(data, seq_length):
+def create_sequences(data,target, seq_length):
 
     X=[]
     y=[]
 
     for i in range(len(data)-seq_length):
         X.append(data[i:i+seq_length])
-        y.append(data[i+seq_length])
+        y.append(target[i+seq_length])
 
     return np.array(X), np.array(y)   
 
 sequence_length = 60 
-X, y = create_sequences(scaled_prices, sequence_length)
+X, y = create_sequences(scaled_features,scaled_close, sequence_length)
 
 #Spilit data
 
@@ -135,7 +150,7 @@ class LSTMStockPredictor(nn.Module):
 print("\nInitializing model...")
 
 model = LSTMStockPredictor(
-    input_size=1,
+    input_size=5,
     hidden_size=32,
     num_layers=1,
     dropout=0.3
@@ -234,6 +249,7 @@ print("\nTraining complete.")
 torch.save({
     'model_state_dict':model.state_dict(),
     'scaler':scaler,
+    'close_scaler':close_scaler,
     'sequence_length':sequence_length},
     'lstm_stock_model.pth'
 
@@ -262,16 +278,48 @@ with torch.no_grad():
 
 
 #Convert back to original scale
-train_predictions = scaler.inverse_transform(train_predictions)
-test_predictions = scaler.inverse_transform(test_predictions)
-y_train_actual = scaler.inverse_transform(y_train)
-y_test_actual = scaler.inverse_transform(y_test)
+train_predictions = close_scaler.inverse_transform(train_predictions)
+test_predictions = close_scaler.inverse_transform(test_predictions)
+y_train_actual = close_scaler.inverse_transform(y_train)
+y_test_actual = close_scaler.inverse_transform(y_test)
+
+
+#Calculate performance metrics
+print("\n"+"="*70)
+print("Performance Metrics")
+print("="*70)
+
+train_rmse = np.sqrt(mean_squared_error(y_train_actual, train_predictions))
+test_rmse = np.sqrt((mean_squared_error(y_test_actual, test_predictions)))
+
+train_mae = mean_absolute_error(y_train_actual, train_predictions)
+test_mae = mean_absolute_error(y_test_actual, test_predictions)
+
+train_r2 = r2_score(y_train_actual, train_predictions)
+test_r2 = r2_score(y_test_actual, test_predictions)
+
+#MAPE(Mean Absolute Percentage Error)
+train_mape = np.mean(np.abs((y_train_actual - train_predictions)/y_train_actual)) * 100
+test_mape = np.mean(np.abs((y_test_actual - test_predictions)/y_test_actual)) * 100
+
+print(f"\n Train Set")
+print(f"RMSE: {train_rmse:.4f}")
+print(f"MAE: {train_mae:.4f}")
+print(f"R^2: {train_r2:.4f}")
+print(f"MAPE: {train_mape:.4f}%")
+
+print(f"\n Test Set")
+print(f"RMSE: {test_rmse:.4f}")
+print(f"MAE: {test_mae:.4f}")
+print(f"R^2: {test_r2:.4f}")
+print(f"MAPE: {test_mape:.4f}%")
+
 
 #Visualizing results
 
-plt.figure(figsize=(15,5))
+plt.figure(figsize=(18,10))
 
-plt.subplot(1,3,1)
+plt.subplot(2,3,1)
 plt.plot(train_losses, label='Train Loss')
 plt.plot(test_losses, label='Test Loss')
 plt.xlabel('Epoch')
@@ -283,7 +331,7 @@ plt.grid(True)
 
 #Train predictions
 
-plt.subplot(1,3,2)
+plt.subplot(2,3,2)
 plt.plot(y_train_actual, label='Actual Prices', alpha=0.7)
 plt.plot(train_predictions, label='Predicted Prices', alpha=0.7)
 plt.xlabel('Time')
@@ -294,12 +342,44 @@ plt.grid(True)
 
 #Test predictions
 
-plt.subplot(1,3,3)
+plt.subplot(2,3,3)
 plt.plot(y_test_actual, label='Actual Prices', alpha=0.7)
 plt.plot(test_predictions, label='Predicted Prices', alpha=0.7)
 plt.xlabel('Time')
 plt.ylabel('Stock Price ($)')
 plt.title(f'{ticker} - Test Set')
+plt.legend()
+plt.grid(True)
+
+
+plt.subplot(2,3,4)
+zoom_size = min(100, len(y_train_actual))
+plt.plot(y_train_actual[-zoom_size:], label='Actual', marker='o', markersize=3, alpha=0.7)
+plt.plot(train_predictions[-zoom_size:], label='Predicted', marker='s', markersize=3, alpha=0.7)
+plt.xlabel('Time')
+plt.ylabel('Stock Price ($)')
+plt.title(f'{ticker} - Training Set (Last {zoom_size} days)')
+plt.legend()
+plt.grid(True)
+
+
+plt.subplot(2,3,5)
+plt.plot(y_test_actual, label='Actual', marker='o', markersize=4, alpha=0.7)
+plt.plot(test_predictions, label='Predicted', marker='s', markersize=4, alpha=0.7)
+plt.xlabel('Time')
+plt.ylabel('Stock Price ($)')
+plt.title(f'{ticker} - Test Set (Detailed)')
+plt.legend()
+plt.grid(True)
+
+
+plt.subplot(2,3,6)
+test_errors = y_test_actual.flatten() - test_predictions.flatten()
+plt.hist(test_errors, bins=30, alpha=0.7, color='orange', edgecolor='black')
+plt.xlabel('Prediction Error ($)')
+plt.ylabel('Frequency')
+plt.title('Test Set Error Distribution')
+plt.axvline(x=0, color='red', linestyle='--', linewidth=2, label='Zero Error')
 plt.legend()
 plt.grid(True)
 
